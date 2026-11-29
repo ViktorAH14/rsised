@@ -32,7 +32,7 @@ ctest --preset linux-debug
 
 ```bash
 cmake --build --preset linux-release --target docs
-# результат: doc/dev/dox/en/html
+# результат: doc/dev/dox/html
 ```
 
 **Покрытие тестами** (требуется lcov; только профильная сборка):

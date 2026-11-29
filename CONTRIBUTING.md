@@ -115,7 +115,7 @@ Expected results:
 
 - All unit tests pass.
 - The coverage report is generated at `coverage/html/index.html`.
-- The documentation is generated at `doc/dev/dox/en/html`.
+- The documentation is generated at `doc/dev/dox/html`.
 
 When verifying a PR, also pay attention to:
 

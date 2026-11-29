@@ -32,7 +32,7 @@ All build artifacts and intermediate files go to `build-cmake/<preset>/` — the
 
 ```bash
 cmake --build --preset linux-release --target docs
-# output: doc/dev/dox/en/html
+# output: doc/dev/dox/html
 ```
 
 **Test coverage** (requires lcov; profile builds only):
