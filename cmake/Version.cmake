@@ -1,5 +1,4 @@
 # Version derived from the last git tag + commit counter + branch
-# (equivalent of version.pri)
 
 set(_git_opts WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
               OUTPUT_STRIP_TRAILING_WHITESPACE)
@@ -21,10 +20,10 @@ if(NOT _res EQUAL 0)
     set(VER_BUILD 0)
 endif()
 
-# --- Version parsing (transformations kept 1:1 with version.pri) ---
+# --- Version parsing ---
 set(GIT_VERSION "${GIT_TAG}")
 string(REGEX REPLACE "^v" "" GIT_VERSION "${GIT_VERSION}")
-# qmake equivalent: s/-/"." replaces only the first occurrence - reproduce it
+# Reproduce qmake behavior: s/-/"." replaces only the first occurrence
 string(REGEX REPLACE "^([^-]*)-" "\\1." GIT_VERSION "${GIT_VERSION}")
 
 # Extract the leading numeric core (1..3 dot-separated components).
@@ -61,17 +60,21 @@ endif()
 # A slash in the branch name breaks file names (tar, targetDir) - normalize
 string(REGEX REPLACE "/" "_" BRANCH "${BRANCH}")
 
-# --- Version format per branch (semantics 1:1 with version.pri) ---
+# --- Version format per branch / tag (GitHub Flow semantics) ---
 set(VER_BRANCH "${BRANCH}")
-string(REGEX REPLACE "^feat_[A-Za-z0-9_]+" "feature" VER_BRANCH "${VER_BRANCH}")
-string(REGEX REPLACE "^fix_[A-Za-z0-9_]+" "fix" VER_BRANCH "${VER_BRANCH}")
-string(REGEX REPLACE "^release_[0-9]+\\.[0-9]+\\.[0-9]+" "release" VER_BRANCH "${VER_BRANCH}")
+# Hyphen is included: branch names like fix/some-long-name must map cleanly
+string(REGEX REPLACE "^feat_[A-Za-z0-9_-]+" "feature" VER_BRANCH "${VER_BRANCH}")
+string(REGEX REPLACE "^fix_[A-Za-z0-9_-]+" "fix" VER_BRANCH "${VER_BRANCH}")
 
-if(VER_BRANCH STREQUAL "master")
+# Exactly on a tag (release checkout, detached HEAD) -> clean release version
+execute_process(COMMAND git describe --tags --exact-match
+    ${_git_opts} ERROR_QUIET RESULT_VARIABLE _tag_res)
+if(_tag_res EQUAL 0)
     set(RSISED_VERSION_FULL "${VER_MAJ}.${VER_MIN}.${VER_PAT}")
-elseif(VER_BRANCH STREQUAL "develop")
+elseif(VER_BRANCH STREQUAL "main")
+    # main between releases = current development state
     set(RSISED_VERSION_FULL "${VER_MAJ}.${VER_MIN}.${VER_PAT}-b.${VER_BUILD}")
-elseif(VER_BRANCH STREQUAL "release" OR VER_BRANCH STREQUAL "fix")
+elseif(VER_BRANCH STREQUAL "fix")
     set(RSISED_VERSION_FULL "${VER_MAJ}.${VER_MIN}.${VER_PAT}-r.${VER_BUILD}")
 else()
     # Keep the branch name as is - otherwise different feature branches

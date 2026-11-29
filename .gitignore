@@ -2,6 +2,10 @@
 # Out-of-source CMake builds (cmake --preset ...)
 build-cmake/
 
+# Build outputs
+bin/
+lib.linux/
+
 # Generated in the source tree by configure_file()
 config.h
 
