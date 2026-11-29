@@ -36,7 +36,7 @@ body:
     id: integration
     attributes:
       label: Integration Details
-      description: How the dependency is linked (static/shared, pkg-config, CMake, qmake .pri, custom paths).
+      description: How the dependency is linked (static/shared, pkg-config, CMake, custom paths).
       placeholder: |
         - Linked via app.pri with INCLUDEPATH/LIBS.
         - Uses pkg-config for detection.

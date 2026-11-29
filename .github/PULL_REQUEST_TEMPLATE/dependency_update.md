@@ -23,7 +23,7 @@
 
 ## Integration Details
 <!-- How the dependency is now linked — this is the core section of this PR -->
-<!-- Static/shared, pkg-config, CMake, qmake .pri, custom paths, bundled sources vs system package -->
+<!-- Static/shared, pkg-config, CMake, custom paths, bundled sources vs system package -->
 - Linked via: <!-- e.g., app.pri with INCLUDEPATH/LIBS, pkg-config, vcpkg -->
 - Detection: <!-- how availability is checked at build/configure time -->
 - Bundled vs system: <!-- whether sources are vendored or a system package is required -->

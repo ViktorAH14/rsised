@@ -1,5 +1,5 @@
 name: Build Issue
-description: Report problems with building the C++/Qt project (qmake, dependencies, etc.).
+description: Report problems with building the C++/Qt project (CMake, dependencies, etc.).
 title: "[Build]: "
 labels: ["build"]
 body:
@@ -31,7 +31,7 @@ body:
     id: build-system
     attributes:
       label: Build System & Command
-      placeholder: qmake, cmake; command you ran, e.g. qmake RSiSed.pro && make
+      placeholder: cmake; command you ran, e.g. cmake --preset linux-debug && cmake --build --preset linux-debug
     validations:
       required: true
 

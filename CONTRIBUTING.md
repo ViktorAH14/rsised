@@ -122,7 +122,6 @@ When verifying a PR, also pay attention to:
 - CI builds (GitHub Actions) on all target platforms.
 - Running the full test suite (`ctest` or Qt Test).
 - Visual UI checks at different scales (100%, 200%) and resolutions.
-- qmake build parity: `qmake && make` (or the usual IDE workflow) must still succeed after build-system changes.
 
 ---
 
