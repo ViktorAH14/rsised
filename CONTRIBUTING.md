@@ -10,7 +10,7 @@ Before creating an Issue, check if a similar one already exists. If not, choose 
 
 - **[Bug]: Application Bug** — something is not working as expected.
 - **[Feature]: New Feature Request** — a request to add new functionality.
-- **[Build]: Build System Issue** — problems with qmake/CMake configuration, compiler settings, or CI builds.
+- **[Build]: Build System Issue** — problems with CMake configuration, compiler settings, or CI builds.
 - **[Dependencies]: Dependency Update** — updating Qt, third-party libraries, or submodules.
 - **[Task]: Internal Task** — refactoring, tech debt, and other internal work.
 - **[Migrate]: Migration Issue** — problems during migration (Qt 5→6, qmake→CMake, OS port, etc.).
@@ -51,16 +51,15 @@ When creating a PR, GitHub will offer a list of templates. Pick the one that mat
 
 ## Build Systems
 
-The project maintains **two build systems in parallel**:
+The project is built with **CMake only**:
 
-- **qmake** (`RsiSed.pro` + `.pri` files) — the original workflow, kept unchanged.
-- **CMake** (`CMakeLists.txt` + `CMakePresets.json`) — the modern workflow, currently using the system Qt 6. Vendored Qt integration is planned as a separate task.
+- **CMake** (`CMakeLists.txt` + `CMakePresets.json`) — the only supported workflow, using the system Qt 6 (found via `find_package`; no vendoring, no vcpkg).
 
 Rules:
 
-- **Any change to the build system must be verified in both systems.** A change that works in CMake but breaks qmake (or vice versa) is not complete.
-- **Version formats must stay identical** between `version.pri` and `cmake/Version.cmake` — they are derived from the same git tags.
-- Final artifacts go to the same locations in both systems (`bin/<os>/<config>/`, `lib.<os>/`); intermediate files live in the build directory and must not pollute the source tree.
+- **Build-system changes must be verified with the provided presets** (`linux-debug`, `linux-release`, `linux-profile`, `win-msvc-release`, `win-mingw-release`).
+- **The version format is defined by `cmake/Version.cmake`** and is derived from git tags.
+- Final artifacts go to `bin/<os>/<config>/`, `lib.<os>/`; intermediate files live in the build directory and must not pollute the source tree.
 
 ## Branches and Commits
 
@@ -95,7 +94,7 @@ We support:
 - **OS:** Linux (Ubuntu 22.04+), Windows (10/11)
 - **Qt:** 6.5+ (parallel support for Qt 5 during migration)
 - **Compilers:** GCC, Clang, MSVC
-- **Build systems:** qmake and CMake, side by side (vendored Qt integration is planned)
+- **Build system:** CMake only (system Qt 6; no vendoring, no vcpkg)
 
 ### Pre-PR Checklist
 
@@ -116,14 +115,13 @@ Expected results:
 
 - All unit tests pass.
 - The coverage report is generated at `coverage/html/index.html`.
-- The documentation is generated at `doc/dev/dox/en/html`.
+- The documentation is generated at `doc/dev/dox/html`.
 
 When verifying a PR, also pay attention to:
 
 - CI builds (GitHub Actions) on all target platforms.
 - Running the full test suite (`ctest` or Qt Test).
 - Visual UI checks at different scales (100%, 200%) and resolutions.
-- qmake build parity: `qmake && make` (or the usual IDE workflow) must still succeed after build-system changes.
 
 ---
 
@@ -148,10 +146,10 @@ Thank you for your contribution! Together we're making RSiSed more stable and us
 - **Шаблоны PR:** всегда подбирайте шаблон под тип задачи. Специализированные шаблоны содержат нужные чеклисты (замеры, скриншоты, проверка DPI и т.д.).
 - **Связь с Issue:** в теле PR указывайте связанный Issue (например, `Closes #123`) — это помогает отслеживать прогресс.
 - **Проверка на двух платформах:** проект кроссплатформенный (Linux и Windows) — изменения нужно проверять на обеих ОС.
-- **Две системы сборки:** проект собирается и через qmake (`RsiSed.pro`), и через CMake (`CMakeLists.txt` + пресеты). Любое изменение сборки проверяется в обеих системах, форматы версий должны совпадать.
+- **Система сборки:** только CMake (`CMakeLists.txt` + пресеты) со системным Qt 6. Любое изменение сборки проверяется через предоставленные пресеты.
 - **Один PR — одна задача:** не смешивайте несвязанные правки в одном PR.
 - **Избегайте жёстких размеров в пикселях:** в Qt-приложениях это частая причина проблем с масштабированием. Используйте layout'ы, stretch-факторы и size policies.
 - **Не отключайте тесты без объяснения:** если тест нестабилен, лучше завести отдельный Issue на его стабилизацию.
-- **Окружение:** поддерживаются Linux (Ubuntu 22.04+) и Windows (10/11), Qt 6.5+, компиляторы GCC/Clang/MSVC, параллельная сборка qmake и CMake (подключение vendored Qt планируется).
+- **Окружение:** поддерживаются Linux (Ubuntu 22.04+) и Windows (10/11), Qt 6.5+, компиляторы GCC/Clang/MSVC, сборка только через CMake (системный Qt 6).
 
 Если у вас есть вопросы или не уверены, какой шаблон выбрать — напишите в обсуждение Issue или в чат команды. Мы поможем подобрать правильный формат.

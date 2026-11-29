@@ -7,7 +7,7 @@
 <!-- Link the build issue this PR fixes: #123, or "None" if none exists -->
 
 ## Summary
-<!-- What build-related change is made: qmake configuration, dependencies, build scripts, CI, etc. -->
+<!-- What build-related change is made: CMake configuration, dependencies, build scripts, CI, etc. -->
 <!-- Mention key files touched: e.g., RSiSed.pro, .pri files, .github/workflows -->
 
 ## Build Error / Problem Solved
@@ -16,7 +16,6 @@
 
 ## Change Details
 <!-- What exactly changed and why:
-     - qmake/project files
      - dependencies (added/updated/removed)
      - compiler flags or defines
      - CI workflow

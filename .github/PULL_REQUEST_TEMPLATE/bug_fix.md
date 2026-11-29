@@ -22,7 +22,6 @@
 - [ ] UI / Widgets
 - [ ] libshapes
 - [ ] rsised module
-- [ ] Build System (qmake)
 - [ ] Tests
 - [ ] Documentation
 - [ ] Other

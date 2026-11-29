@@ -16,7 +16,7 @@ template_help: |
   * **Performance Regression** – for slowdowns, FPS drops, or benchmark regressions.
 
   ### For build & dependencies
-  * **Build Issue** – for qmake/compiler/linker errors and failed builds.
+  * **Build Issue** – for compiler/linker errors and failed builds.
   * **Dependency Issue** – for problems with external libraries, version conflicts, or linking.
   * **Migration Issue** – for issues while moving to Qt 6, new compilers, or different OS.
 
