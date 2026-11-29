@@ -63,12 +63,23 @@ Rules:
 
 ## Branches and Commits
 
+The project uses [GitHub Flow](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-project-with-pull-requests/github-flow):
+a single long-lived branch `main`, which is always deployable.
+
+- Create a short-lived branch **from `main`** for every change.
+- Open a PR **to `main`**; merges use **squash** to keep history linear.
+- Releases are marked with tags (`vX.Y.Z`) created from `main` —
+  a clean version string is produced only when HEAD is exactly on a tag
+  (see `cmake/Version.cmake`).
+
 Name branches after the intent of the change:
 
 - `feat/<topic>` — new functionality;
 - `fix/<topic>` — bug fix;
 - `build/<topic>` — build system changes;
 - `docs/<topic>` — documentation only.
+- `chore/<topic>` — housekeeping: CI, tooling, repo maintenance;
+- `test/<topic>` — test-only changes.
 
 We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `feat:`, `fix:`, `build:`, `docs:`, `test:`, `chore:`, optionally with a scope (e.g., `feat(cmake):`). One logical change — one commit: do not mix build changes, documentation, and code fixes in a single commit.
 
@@ -148,6 +159,7 @@ Thank you for your contribution! Together we're making RSiSed more stable and us
 - **Проверка на двух платформах:** проект кроссплатформенный (Linux и Windows) — изменения нужно проверять на обеих ОС.
 - **Система сборки:** только CMake (`CMakeLists.txt` + пресеты) со системным Qt 6. Любое изменение сборки проверяется через предоставленные пресеты.
 - **Один PR — одна задача:** не смешивайте несвязанные правки в одном PR.
+- **Модель ветвления:** GitHub Flow — единственная постоянная ветка `main`; рабочие ветки (`feat/`, `fix/`, `build/`, `docs/`, `chore/`, `test/`) создаются от `main` и вливаются в неё через PR с squash-мержем. Релизы — теги `vX.Y.Z` от `main`.
 - **Избегайте жёстких размеров в пикселях:** в Qt-приложениях это частая причина проблем с масштабированием. Используйте layout'ы, stretch-факторы и size policies.
 - **Не отключайте тесты без объяснения:** если тест нестабилен, лучше завести отдельный Issue на его стабилизацию.
 - **Окружение:** поддерживаются Linux (Ubuntu 22.04+) и Windows (10/11), Qt 6.5+, компиляторы GCC/Clang/MSVC, сборка только через CMake (системный Qt 6).
