@@ -12,9 +12,7 @@ RSiSed is an application designed for the deployment of forces and resources in 
 
 ## Building
 
-The project supports **two build systems in parallel**: qmake (the original workflow) and CMake.
-
-### CMake (recommended)
+### CMake
 
 Uses the system Qt 6.
 
@@ -44,17 +42,13 @@ cmake --build --preset linux-profile --target coverage
 # report: coverage/html/index.html
 ```
 
-### qmake (legacy)
-
-Build the project in Qt Creator. **Shadow build must be disabled** for all configurations.
-
 ## Contributing
 
 We welcome contributions! Before opening an Issue or submitting a Pull Request, please read [CONTRIBUTING.md](CONTRIBUTING.md). It covers:
 
 - How to choose the right template for Issues and PRs.
 - Cross-platform verification requirements (Linux/Windows).
-- Qt-specific guidelines: DPI-safe layouts, dual qmake/CMake build support, performance fixes.
+- Qt-specific guidelines: DPI-safe layouts, CMake presets, performance fixes.
 
 ## Bug Reports
 
