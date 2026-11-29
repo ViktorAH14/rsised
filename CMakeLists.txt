@@ -30,6 +30,7 @@ add_subdirectory(tests/auto/tst_libshapes/tst_equipmentshape)
 find_package(Doxygen QUIET)
 if(DOXYGEN_FOUND)
     add_custom_target(docs
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_SOURCE_DIR}/doc/dev/dox/html"
         COMMAND ${DOXYGEN_EXECUTABLE} "${CMAKE_SOURCE_DIR}/Doxyfile"
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         COMMENT "Generating Doxygen documentation to doc/dev/dox/html"
