@@ -12,6 +12,9 @@ RSiSed is an application designed for the deployment of forces and resources in 
 
 ## Building
 
+> **Full build guide:** toolchain requirements, distro prerequisites, coverage and documentation workflows — see [BUILDING.md](BUILDING.md).
+
+
 ### CMake
 
 Uses the system Qt 6.
@@ -26,7 +29,7 @@ ctest --preset linux-debug
 
 **Windows:** presets `win-msvc-release` (Visual Studio + Ninja) and `win-mingw-release`.
 
-All build artifacts and intermediate files go to `build-cmake/<preset>/` — the source tree stays clean, no special IDE settings required.
+Intermediate files go to `build-cmake/<preset>/`; final artifacts are placed in `bin/<os>/<config>/` and `lib.<os>/` — the source tree stays clean, no special IDE settings required.
 
 **Documentation** (requires doxygen):
 
