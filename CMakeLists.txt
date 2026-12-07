@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
-include(Version)                                  # до project()!
+include(Version)                                  # before project()!
 
 project(RSiSed VERSION ${RSISED_VERSION_NUM} LANGUAGES CXX)
 
@@ -10,6 +10,10 @@ project(RSiSed VERSION ${RSISED_VERSION_NUM} LANGUAGES CXX)
 set(VERSION "${RSISED_VERSION_FULL}")
 
 include(CommonSettings)
+
+# Standard install directories (bindir, libdir, includedir, datadir...),
+# respects CMAKE_INSTALL_PREFIX and multi-lib layouts.
+include(GNUInstallDirs)
 
 find_package(Qt6 REQUIRED COMPONENTS
     Core Gui Widgets Svg Xml PrintSupport Core5Compat Test LinguistTools)

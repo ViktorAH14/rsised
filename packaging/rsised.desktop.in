@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=RSiSed
+GenericName=Fire safety schematic editor
+GenericName[ru]=Редактор схем расстановки сил и средств при пожаре
+Comment=Draw fire safety response plans and diagrams
+Comment[ru]=Составление схем расстановки сил и средств при пожаре
+Exec=rsised
+Icon=rsised
+Terminal=false
+Categories=Graphics;Engineering;Science;
+Keywords=fire;safety;scheme;diagram;plan;
+StartupWMClass=rsised
