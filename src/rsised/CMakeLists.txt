@@ -54,7 +54,39 @@ qt6_add_translations(rsised
     TS_FILES i18n/rsised_ru.ts
 )
 
-# --- Windows metadata (replacement for QMAKE_TARGET_PRODUCT/DESCRIPTION/COPYRIGHT) ---
+# --- Windows metadata ---
+# The .rc file is generated from a template so that FILEVERSION/PRODUCTVERSION
+# always match the project version from cmake/Version.cmake.
 if(WIN32)
-    target_sources(rsised PRIVATE rsised.rc)
+    set(RSISED_VERSION_NUM_RC "${RSISED_VERSION_NUM}")
+    string(REPLACE "." "," RSISED_VERSION_NUM_RC "${RSISED_VERSION_NUM_RC}")
+    configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/rsised.rc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/rsised.rc"
+        @ONLY
+    )
+    target_sources(rsised PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/rsised.rc")
+endif()
+
+# --- INSTALL RULES ---
+# GUI application: only the executable is installed.
+# Translations are embedded into the binary resources by qt6_add_translations
+# (Qt >= 6.7) — no separate .qm installation is needed.
+install(TARGETS rsised
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+# --- Desktop entry and icon (Linux only) ---
+if(UNIX AND NOT APPLE)
+    configure_file(
+        "${CMAKE_SOURCE_DIR}/packaging/rsised.desktop.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/rsised.desktop"
+        @ONLY
+    )
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rsised.desktop"
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(DIRECTORY "${CMAKE_SOURCE_DIR}/packaging/icons/hicolor"
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons
+            FILES_MATCHING
+            PATTERN "*.png"
+            PATTERN "*.svg")
 endif()

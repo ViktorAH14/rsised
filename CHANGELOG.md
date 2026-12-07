@@ -1,57 +1,76 @@
-## Next Release
+# Changelog
 
-BREAKING CHANGES:
-- Change writing to file and reading from file, for walls and doors.
+All notable changes to this project will be documented in this file.
 
-FEATURES:
-- Add AdaptedTechniqueShape class.
-- Add a car adapted for fire extinguishing.
-- Add a trail powder.
-- Add a mobile motopump.
-- Add a portable moto pump.
-- Add a helicopter.
-- Add a fire seaplane.
-- Add a fair plane.
-- Add a fire boat.
-- Add a fire ship.
-- Add a fire trailer.
-- Add a staff car.
-- Add a fire laboratory.
-- Add a waterproof car.
-- Add a gas and smoke protection vehicle.
-- Add a fire tank.
-- Add gas-water extinguishing vehicle.
-- Add car carbon dioxide extinguishing.
-- Add powder extinguishing vehicle.
-- Add car water-emulsion extinguishing.
-- Add combinet extinguishing vehicle.
-- Add foam extinguishing vehicle.
-- Add the aerodrome car shape.
-- Add the lafet car shape.
-- Add the lafet-tanker shape.
-- Add fire pumping station.
-- Add car smoke exhaust shape.
-- Add fire-technical shape.
-- Add vehicle connection shape.
-- Add hose car shape.
-- Add emergency car shape.
-- Add first aid car shape.
-- Add pump-hose car shape.
-- Add stairs shape.
-- Add stairwell shape.
-- Add open shape.
-- Add window shape.
-- Add binding of windows, doors and openings to walls.
-- Add linking of walls to each other.
-- Add a dialog for setting wall parameters.
-- Add the ability to draw sectors.
-- Add wall connection.
-- Add foam stems.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-IMPROVEMENTS:
-- Add AstactShape class documentation
+## [0.2.0] - Unreleased
 
-BUG FIXES:
-- Fixed SIGABRT when removing TechnicsShape and DoorShape.
-- Fixed copying of walls.
-- Fixed errors related to multiple deletion of shapes.
+### Breaking Changes
+
+- Changed writing to and reading from file for walls and doors.
+
+### Added
+
+- Migrated the build system from qmake to CMake (all qmake project files removed).
+- `EquipmentShape` class with the factory method and the `NosepieceShape` implementation.
+- `AdaptedTechniqueShape` class.
+- `AmbulanceShape` and `PoliceShape` classes.
+- Auto ladder shape.
+- Crank lift shape.
+- Telescopic lift car shape.
+- Tracked vehicle.
+- Fire train.
+- Fire plane and fire seaplane.
+- Helicopter.
+- Fire boat and fire ship.
+- Fire trailer.
+- Staff car.
+- Fire laboratory.
+- Waterproof car.
+- Gas and smoke protection vehicle.
+- Fire tank.
+- Gas-water extinguishing vehicle.
+- Carbon dioxide extinguishing vehicle.
+- Powder extinguishing vehicle.
+- Water-emulsion extinguishing vehicle.
+- Combined extinguishing vehicle.
+- Foam extinguishing vehicle.
+- Airfield fire truck (aerodrome car shape).
+- Lafet car and lafet-tanker shapes.
+- Fire pumping station.
+- Smoke exhaust car shape.
+- Fire-technical shape.
+- Vehicle connection shape.
+- Hose car shape.
+- Emergency car shape.
+- First aid car shape.
+- Pump-hose car shape.
+- Powder trailer.
+- Mobile and portable motopumps.
+- Stairs and stairwell shapes.
+- Open and window shapes.
+- Binding of windows, doors and openings to walls.
+- Linking of walls to each other.
+- Wall connection.
+- A dialog for setting wall parameters.
+- The ability to draw sectors.
+- Foam stems.
+- Transformations of shapes.
+- Application icons in SVG format.
+- Test coverage support for CMake builds.
+
+### Changed
+
+- Migrated from Qt5 to Qt6.
+- Moved libshapes translations into the shapes library.
+- Single-language Doxygen build (`Doxyfile_en` renamed to `Doxyfile`).
+- Restructured CHANGELOG.md to the Keep a Changelog format;
+  new entries are generated from Conventional Commits by git-cliff.
+
+### Fixed
+
+- SIGABRT when removing `TechnicsShape` and `DoorShape`.
+- Copying of walls.
+- Errors related to multiple deletion of shapes.
