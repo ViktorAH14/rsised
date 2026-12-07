@@ -24,7 +24,6 @@ target_link_libraries(rsised PRIVATE
     Qt6::Svg
     Qt6::Xml
     Qt6::PrintSupport
-    Qt6::Core5Compat
     Qt6::Widgets
 )
 

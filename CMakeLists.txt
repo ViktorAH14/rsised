@@ -16,7 +16,7 @@ include(CommonSettings)
 include(GNUInstallDirs)
 
 find_package(Qt6 REQUIRED COMPONENTS
-    Core Gui Widgets Svg Xml PrintSupport Core5Compat Test LinguistTools)
+    Core Gui Widgets Svg Xml PrintSupport Test LinguistTools)
 
 enable_testing()
 
