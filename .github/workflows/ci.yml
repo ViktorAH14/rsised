@@ -23,7 +23,7 @@ jobs:
         with:
           version: '6.7.*'
           cache: true
-          modules: 'qtcore5compat qtsvg'
+          modules: 'qt5compat'
 
       - name: Install system packages
         run: |
@@ -66,7 +66,7 @@ jobs:
         with:
           version: '6.7.*'
           cache: true
-          modules: 'qtcore5compat qtsvg'
+          modules: 'qt5compat'
 
       - name: Install lcov
         run: |
