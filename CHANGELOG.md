@@ -5,7 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] - Unreleased
+## [Unreleased]
+
+Nothing yet.
+
+## [0.2.0] - 2026-12-07
 
 ### Breaking Changes
 
@@ -14,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Migrated the build system from qmake to CMake (all qmake project files removed).
+- Install rules for the executable, `rsised.desktop` entry and hicolor icon set (closes #21).
+- Versioned Windows resource template (`rsised.rc.in`) with embedded icon and metadata (closes #21).
 - `EquipmentShape` class with the factory method and the `NosepieceShape` implementation.
 - `AdaptedTechniqueShape` class.
 - `AmbulanceShape` and `PoliceShape` classes.
@@ -68,6 +74,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Single-language Doxygen build (`Doxyfile_en` renamed to `Doxyfile`).
 - Restructured CHANGELOG.md to the Keep a Changelog format;
   new entries are generated from Conventional Commits by git-cliff.
+
+### Documentation
+
+- BUILDING.md build guide; installation sections in README and README_RU (closes #21).
+- Issue and PR template system; contributing guide updated for CMake.
 
 ### Fixed
 
