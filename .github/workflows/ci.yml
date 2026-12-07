@@ -21,9 +21,8 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.7.*'
+          version: '6.12.*'
           cache: true
-          modules: 'qt5compat'
 
       - name: Install system packages
         run: |
@@ -64,9 +63,8 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.7.*'
+          version: '6.12.*'
           cache: true
-          modules: 'qt5compat'
 
       - name: Install lcov
         run: |
