@@ -45,6 +45,46 @@ cmake --build --preset linux-profile --target coverage
 # report: coverage/html/index.html
 ```
 
+## Installation
+
+The project supports the standard CMake install workflow (`make install` /
+`cmake --install`).
+
+**Linux:**
+
+```bash
+cmake --preset linux-release
+cmake --build --preset linux-release
+cmake --install build-cmake/linux-release --prefix /usr/local
+```
+
+This installs:
+
+- `rsised` executable to `<prefix>/bin`
+- `rsised.desktop` entry to `<prefix>/share/applications`
+- application icons to `<prefix>/share/icons/hicolor/`
+
+After installation the application appears in the desktop menu; launch it
+via the `rsised` command or the desktop environment's application list.
+
+**Custom prefix:** pass `--prefix <path>` (or `-DCMAKE_INSTALL_PREFIX=<path>`
+at configure time) to install anywhere — e.g. `--prefix ~/.local` for a
+user-local install without root privileges.
+
+**Uninstall:** CMake generates an `uninstall` script alongside the manifest:
+
+```bash
+cmake --install build-cmake/linux-release --prefix /usr/local
+xargs rm < build-cmake/linux-release/install_manifest.txt   # manual removal
+```
+
+(An `uninstall` target can be added later if needed.)
+
+**Windows:** build with the `win-msvc-release` or `win-mingw-release` preset;
+the executable embeds its version metadata and icon automatically
+(generated `rsised.rc`).
+
+
 ## Contributing
 
 We welcome contributions! Before opening an Issue or submitting a Pull Request, please read [CONTRIBUTING.md](CONTRIBUTING.md). It covers:

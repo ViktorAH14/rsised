@@ -44,6 +44,46 @@ cmake --build --preset linux-profile --target coverage
 # отчёт: coverage/html/index.html
 ```
 
+## Установка
+
+Проект поддерживает стандартный рабочий процесс установки CMake
+(`make install` / `cmake --install`).
+
+**Linux:**
+
+```bash
+cmake --preset linux-release
+cmake --build --preset linux-release
+cmake --install build-cmake/linux-release --prefix /usr/local
+```
+
+При этом устанавливаются:
+
+- исполняемый файл `rsised` — в `<prefix>/bin`
+- запись `rsised.desktop` — в `<prefix>/share/applications`
+- значки приложения — в `<prefix>/share/icons/hicolor/`
+
+После установки приложение появится в меню рабочего стола; запустить его
+можно командой `rsised` или из списка приложений.
+
+**Произвольный префикс:** укажите `--prefix <путь>` (или
+`-DCMAKE_INSTALL_PREFIX=<путь>` на этапе конфигурирования), чтобы установить
+приложение в любое место — например, `--prefix ~/.local` для установки в
+домашний каталог без прав root.
+
+**Удаление:** CMake генерирует манифест установки:
+
+```bash
+cmake --install build-cmake/linux-release --prefix /usr/local
+xargs rm < build-cmake/linux-release/install_manifest.txt   # ручное удаление
+```
+
+(При необходимости позже можно добавить цель `uninstall`.)
+
+**Windows:** соберите с пресетом `win-msvc-release` или `win-mingw-release`;
+исполняемый файл автоматически получает версию и значок (генерируемый
+`rsised.rc`).
+
 ## Участие в проекте
 
 Рады вашему вкладу! Прежде чем заводить Issue или отправлять Pull Request, прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Там описано:
