@@ -8,12 +8,15 @@ on:
   pull_request:
   schedule:
     - cron: '0 6 * * 1'   # coverage job: понедельник, 06:00 UTC
+
 jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout (fresh clone)
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history + tags: Version.cmake needs git describe
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
@@ -24,7 +27,7 @@ jobs:
       - name: Install system packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y doxygen libgl1-mesa-dev libxkbcommon-dev
+          sudo apt-get install -y doxygen libcups2-dev libgl1-mesa-dev libxkbcommon-dev
 
       - name: Configure
         run: cmake --preset linux-debug
@@ -54,6 +57,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # same reason: version from tags
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
