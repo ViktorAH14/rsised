@@ -1,8 +1,9 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
+branches:
+      - main
+      - chore/issue-25-ci-and-packaging   # TODO: удалить перед мержем
   pull_request:
   schedule:
     - cron: '0 6 * * 1'   # coverage job: понедельник, 06:00 UTC
