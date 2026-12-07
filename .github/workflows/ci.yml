@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'   # coverage job: понедельник, 06:00 UTC
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (fresh clone)
+        uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.7.*'
+          cache: true
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y doxygen libgl1-mesa-dev libxkbcommon-dev
+
+      - name: Configure
+        run: cmake --preset linux-debug
+
+      - name: Build
+        run: cmake --build --preset linux-debug
+
+      - name: Test
+        run: ctest --preset linux-debug
+        env:
+          QT_QPA_PLATFORM: offscreen
+          CTEST_OUTPUT_ON_FAILURE: 1
+
+      - name: Build docs
+        run: cmake --build --preset linux-debug --target docs
+
+      - name: Upload docs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-html
+          path: doc/dev/dox/html
+          if-no-files-found: error
+
+  coverage:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.7.*'
+          cache: true
+
+      - name: Install lcov
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lcov libgl1-mesa-dev libxkbcommon-dev
+
+      - name: Build and run coverage
+        run: |
+          cmake --preset linux-profile
+          cmake --build --preset linux-profile --target coverage
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-html
+          path: coverage/html/
+          if-no-files-found: error
