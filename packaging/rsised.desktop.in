@@ -11,4 +11,6 @@ Icon=rsised
 Terminal=false
 Categories=Graphics;Engineering;Science;
 Keywords=fire;safety;scheme;diagram;plan;
+Keywords[ru]=пожар;безопасность;схема;план;расстановка;
+MimeType=application/x-rsised;
 StartupWMClass=rsised
