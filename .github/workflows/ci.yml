@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - chore/issue-25-ci-and-packaging   # TODO: remove before merging
     paths-ignore:
       - 'doc/**'
       - '**.md'
