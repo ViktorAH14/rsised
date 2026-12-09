@@ -4,17 +4,33 @@ on:
   push:
     branches:
       - main
-      - chore/issue-25-ci-and-packaging   # TODO: удалить перед мержем
+      - chore/issue-25-ci-and-packaging   # TODO: remove before merging
+    paths-ignore:
+      - 'doc/**'
+      - '**.md'
+      - '.gitignore'
+      - 'LICENSE'
   pull_request:
+    paths-ignore:
+      - 'doc/**'
+      - '**.md'
+      - '.gitignore'
+      - 'LICENSE'
   schedule:
-    - cron: '0 6 * * 1'   # coverage job: понедельник, 06:00 UTC
+    - cron: '0 6 * * 1'   # coverage job: Mondays, 06:00 UTC
+
+# Parallel runs on the same branch: a new push cancels the outdated one
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   linux:
+    if: github.event_name != 'schedule'   # schedule triggers coverage only
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout (fresh clone)
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0   # full history + tags: Version.cmake needs git describe
 
@@ -45,18 +61,51 @@ jobs:
         run: cmake --build --preset linux-debug --target docs
 
       - name: Upload docs artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: docs-html
           path: doc/dev/dox/html
           if-no-files-found: error
 
+  windows:
+    if: github.event_name != 'schedule'   # schedule triggers coverage only
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # same reason: version from tags
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.*'
+          cache: true
+
+      # Configure the MSVC environment (cl, link, INCLUDE/LIB) so that Ninja
+      # builds the project with the same compiler end users will run it with
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      # No windows-* preset yet, so configure directly. Once a preset is added
+      # to CMakePresets.json, replace with: cmake --preset windows-debug
+      - name: Configure
+        run: cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build
+        run: cmake --build build-win
+
+      - name: Test
+        run: ctest --test-dir build-win --output-on-failure
+        env:
+          QT_QPA_PLATFORM: offscreen
+
   coverage:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule'   # only coverage runs on schedule
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0   # same reason: version from tags
 
@@ -79,7 +128,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
 
       - name: Upload coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-html
           path: coverage/html/
