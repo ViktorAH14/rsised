@@ -105,16 +105,14 @@ jobs:
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
 
-      # No windows-* preset yet, so configure directly. Once a preset is added
-      # to CMakePresets.json, replace with: cmake --preset windows-debug
       - name: Configure
-        run: cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Debug
+        run: cmake --preset win-msvc-debug
 
       - name: Build
-        run: cmake --build build-win
+        run: cmake --build --preset win-msvc-debug
 
       - name: Test
-        run: ctest --test-dir build-win --output-on-failure
+        run: ctest --preset win-msvc-debug
         env:
           QT_QPA_PLATFORM: offscreen
 
