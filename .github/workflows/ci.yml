@@ -76,17 +76,28 @@ jobs:
         with:
           fetch-depth: 0   # same reason: version from tags
 
-      - name: Diagnose Qt metadata
+      # aqt fetches checksums only from trusted mirrors (download.qt.io), where
+      # Updates.xml checksums are generated dynamically; static mirrors ship no
+      # checksum files, so hash checking must be disabled and the base URL
+      # pointed at a static mirror
+      - name: Write aqt settings
         run: |
-          python -m pip install aqtinstall
-          aqt list-qt windows desktop
-          aqt list-qt windows desktop --arch 6.12.0
+          @"
+          [aqt]
+          baseurl: https://mirror.yandex.ru/mirrors/qt.io
+
+          [requests]
+          max_retries_on_checksum_error: 1
+          INSECURE_NOT_FOR_PRODUCTION_ignore_hash: 1
+          "@ | Set-Content -Path aqt-settings.ini
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.0'
           cache: true
+        env:
+        AQT_CONFIG: ${{ github.workspace }}\aqt-settings.ini
 
       # Configure the MSVC environment (cl, link, INCLUDE/LIB) so that Ninja
       # builds the project with the same compiler end users will run it with
