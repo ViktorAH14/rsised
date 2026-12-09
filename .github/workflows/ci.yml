@@ -81,6 +81,7 @@ jobs:
         with:
           version: '6.12.*'
           cache: true
+          extra: --base https://qt.mirror.constant.com/
 
       # Configure the MSVC environment (cl, link, INCLUDE/LIB) so that Ninja
       # builds the project with the same compiler end users will run it with
