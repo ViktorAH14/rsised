@@ -1,0 +1,163 @@
+
+name: CD
+
+on:
+  push:
+    tags:
+      - 'v*'          # release: build, package, publish
+  workflow_dispatch:  # manual: build and package on demand, artifacts only
+
+# Tag runs supersede each other just like CI pushes
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # full history + tags: Version.cmake needs git describe
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.0'
+          cache: true
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev
+
+      - name: Configure
+        run: cmake --preset linux-release
+
+      - name: Build
+        run: cmake --build --preset linux-release
+
+      - name: Package
+        run: cmake --build --preset linux-release --target package
+
+      - name: Upload packages artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: rsised-packages-linux
+          path: |
+            build-cmake/linux-release/*.tar.gz
+            build-cmake/linux-release/*.deb
+          if-no-files-found: error
+
+      - name: Upload PKGBUILD artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: rsised-pkgbuild
+          path: build-cmake/linux-release/packaging/arch/PKGBUILD
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # same reason: version from tags
+
+      # aqt fetches checksums only from trusted mirrors (download.qt.io), where
+      # Updates.xml checksums are generated dynamically; static mirrors ship no
+      # checksum files, so hash checking is disabled
+      - name: Write aqt settings
+        run: |
+          $lines = @(
+            '[requests]',
+            'max_retries_on_checksum_error: 1',
+            'max_retries_to_retrieve_hash: 1',
+            'INSECURE_NOT_FOR_PRODUCTION_ignore_hash: True'
+          )
+          Set-Content -Path aqt-settings.ini -Value $lines
+
+      # TEMP: pinned to 6.10.3 — aqt 3.3.0 cannot install Qt 6.11+ on windows
+      # desktop (repository layout changed, see miurahr/aqtinstall#959).
+      # Revert to 6.12.0 once a fixed aqt release ships.
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.3'
+          cache: true
+        env:
+          AQT_CONFIG: ${{ github.workspace }}\aqt-settings.ini
+
+      # Configure the MSVC environment (cl, link, INCLUDE/LIB) so that Ninja
+      # builds the project with the same compiler end users will run it with
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        run: cmake --preset win-msvc-release
+
+      - name: Build
+        run: cmake --build --preset win-msvc-release
+
+      # No tests here: CI covers this SHA on every push, and the release job
+      # builds the same tree — keeping the CD pipeline as short as possible
+      - name: Package
+        run: cmake --build --preset win-msvc-release --target package
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: rsised-installer-windows
+          path: build-cmake/win-msvc-release/*.exe
+          if-no-files-found: error
+
+  pkgbuild:
+    needs: linux
+    if: startsWith(github.ref, 'refs/tags/v')   # manual runs keep artifacts only
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # push the regenerated PKGBUILD to main
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Download generated PKGBUILD
+        uses: actions/download-artifact@v7
+        with:
+          name: rsised-pkgbuild
+          path: staging
+
+      - name: Commit and push updated PKGBUILD
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp staging/PKGBUILD packaging/arch/PKGBUILD
+          git add packaging/arch/PKGBUILD
+          if git diff --cached --quiet; then
+            echo "PKGBUILD already up to date"
+          else
+            git commit -m "chore: update PKGBUILD for ${GITHUB_REF_NAME#v}"
+            git push
+          fi
+
+  release:
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')   # manual runs keep artifacts only
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the GitHub Release and attach files
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
