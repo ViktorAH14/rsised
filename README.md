@@ -45,6 +45,18 @@ cmake --build --preset linux-profile --target coverage
 # report: coverage/html/index.html
 ```
 
+## Packages
+
+Prebuilt packages are attached to each [GitHub Release](https://github.com/ViktorAH14/rsised/releases):
+
+- Linux: `tar.gz` archive and `.deb` package
+- Windows: NSIS installer (self-contained, no Qt installation required)
+- Arch Linux: a generated `PKGBUILD` (see below)
+
+**Arch Linux (AUR-style):** download the `PKGBUILD` from the release,
+place it in a directory and run `makepkg -si`. The `PKGBUILD` builds from
+the release tag in this repository.
+
 ## Installation
 
 The project supports the standard CMake install workflow (`make install` /
@@ -62,6 +74,8 @@ This installs:
 
 - `rsised` executable to `<prefix>/bin`
 - `rsised.desktop` entry to `<prefix>/share/applications`
+- MIME registration for project files to `<prefix>/share/mime/packages/`
+  (file managers will offer RSiSed for `.rse` files)
 - application icons to `<prefix>/share/icons/hicolor/`
 
 After installation the application appears in the desktop menu; launch it
@@ -70,6 +84,16 @@ via the `rsised` command or the desktop environment's application list.
 **Custom prefix:** pass `--prefix <path>` (or `-DCMAKE_INSTALL_PREFIX=<path>`
 at configure time) to install anywhere — e.g. `--prefix ~/.local` for a
 user-local install without root privileges.
+
+**File associations:** `.deb` and pacman packages refresh the desktop and
+MIME databases automatically via package hooks. After a manual
+`cmake --install`, refresh the MIME database once so file managers
+recognize `.rse` files:
+
+```bash
+update-mime-database <prefix>/share/mime
+# e.g. ~/.local/share/mime for a user-local install
+```
 
 **Uninstall:** CMake generates an `uninstall` script alongside the manifest:
 
@@ -82,7 +106,10 @@ xargs rm < build-cmake/linux-release/install_manifest.txt   # manual removal
 
 **Windows:** build with the `win-msvc-release` or `win-mingw-release` preset;
 the executable embeds its version metadata and icon automatically
-(generated `rsised.rc`).
+(generated `rsised.rc`). The NSIS installer produced by
+`cmake --build --preset win-msvc-release --target package` deploys the Qt
+runtime (DLLs, plugins) next to the executable, so the installed
+application runs on machines without Qt.
 
 
 ## Contributing

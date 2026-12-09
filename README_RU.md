@@ -44,6 +44,18 @@ cmake --build --preset linux-profile --target coverage
 # отчёт: coverage/html/index.html
 ```
 
+## Пакеты
+
+Готовые пакеты приложены к каждому [релизу на GitHub](https://github.com/ViktorAH14/rsised/releases):
+
+- Linux: архив `tar.gz` и пакет `.deb`
+- Windows: NSIS-инсталлятор (самодостаточный, установка Qt не требуется)
+- Arch Linux: сгенерированный `PKGBUILD` (см. ниже)
+
+**Arch Linux (в стиле AUR):** скачайте `PKGBUILD` из релиза,
+положите его в отдельный каталог и выполните `makepkg -si`. `PKGBUILD`
+собирает пакет из тега релиза этого репозитория.
+
 ## Установка
 
 Проект поддерживает стандартный рабочий процесс установки CMake
@@ -61,6 +73,8 @@ cmake --install build-cmake/linux-release --prefix /usr/local
 
 - исполняемый файл `rsised` — в `<prefix>/bin`
 - запись `rsised.desktop` — в `<prefix>/share/applications`
+- регистрация MIME-типа файлов проектов — в `<prefix>/share/mime/packages/`
+  (файловые менеджеры будут предлагать RSiSed для файлов `.rse`)
 - значки приложения — в `<prefix>/share/icons/hicolor/`
 
 После установки приложение появится в меню рабочего стола; запустить его
@@ -70,6 +84,16 @@ cmake --install build-cmake/linux-release --prefix /usr/local
 `-DCMAKE_INSTALL_PREFIX=<путь>` на этапе конфигурирования), чтобы установить
 приложение в любое место — например, `--prefix ~/.local` для установки в
 домашний каталог без прав root.
+
+**Файловые ассоциации:** пакеты `.deb` и pacman обновляют базы desktop-файлов
+и MIME автоматически через хуки пакетного менеджера. После ручного
+`cmake --install` обновите базу MIME один раз, чтобы файловые менеджеры
+распознавали файлы `.rse`:
+
+```bash
+update-mime-database <префикс>/share/mime
+# например, ~/.local/share/mime для установки в домашний каталог
+```
 
 **Удаление:** CMake генерирует манифест установки:
 
@@ -82,7 +106,10 @@ xargs rm < build-cmake/linux-release/install_manifest.txt   # ручное уд�
 
 **Windows:** соберите с пресетом `win-msvc-release` или `win-mingw-release`;
 исполняемый файл автоматически получает версию и значок (генерируемый
-`rsised.rc`).
+`rsised.rc`). Инсталлятор NSIS, создаваемый командой
+`cmake --build --preset win-msvc-release --target package`, разворачивает
+рантайм Qt (DLL, плагины) рядом с исполняемым файлом, поэтому установленное
+приложение работает на машинах без установленного Qt.
 
 ## Участие в проекте
 

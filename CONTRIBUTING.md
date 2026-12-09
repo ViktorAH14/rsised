@@ -60,6 +60,15 @@ Rules:
 - **Build-system changes must be verified with the provided presets** (`linux-debug`, `linux-release`, `linux-profile`, `win-msvc-release`, `win-mingw-release`).
 - **The version format is defined by `cmake/Version.cmake`** and is derived from git tags.
 - Final artifacts go to `bin/<os>/<config>/`, `lib.<os>/`; intermediate files live in the build directory and must not pollute the source tree.
+- **Packaging assets live in `packaging/`** (`PKGBUILD.in`, `rsised.desktop.in`, `rsised-mime.xml`, icons). Install rules are defined per-target in `CMakeLists.txt`; a manual `cmake --install` may require `update-mime-database <prefix>/share/mime` afterwards (see README).
+
+## Releases and Packaging
+
+Releases are fully automated — **do not build or attach packages manually**:
+
+- Pushing a tag `vX.Y.Z` (from `main`, after merge) triggers the release workflow, which builds distributable packages for Linux (`tar.gz`, `.deb`) and Windows (NSIS installer with the deployed Qt runtime).
+- The workflow also regenerates the Arch `PKGBUILD` with the release version and publishes the GitHub Release with auto-generated notes, attaching the packages and the `PKGBUILD`.
+- Package changes therefore go through the usual PR flow: edit `packaging/` templates and CMake install rules, verify locally with `cmake --build --preset <preset> --target package`, and let CI/CD confirm the rest.
 
 ## Branches and Commits
 
@@ -103,7 +112,7 @@ Regardless of the template, follow these rules:
 We support:
 
 - **OS:** Linux (Ubuntu 22.04+), Windows (10/11)
-- **Qt:** 6.5+ (parallel support for Qt 5 during migration)
+- **Qt:** 6.7+ (translations auto-embedding and app deployment scripts rely on the Qt 6.7 APIs; CI currently runs Qt 6.12)
 - **Compilers:** GCC, Clang, MSVC
 - **Build system:** CMake only (system Qt 6; no vendoring, no vcpkg)
 
@@ -158,10 +167,11 @@ Thank you for your contribution! Together we're making RSiSed more stable and us
 - **Связь с Issue:** в теле PR указывайте связанный Issue (например, `Closes #123`) — это помогает отслеживать прогресс.
 - **Проверка на двух платформах:** проект кроссплатформенный (Linux и Windows) — изменения нужно проверять на обеих ОС.
 - **Система сборки:** только CMake (`CMakeLists.txt` + пресеты) со системным Qt 6. Любое изменение сборки проверяется через предоставленные пресеты.
+- **Пакеты и ассеты:** шаблоны пакетов живут в `packaging/`; пакеты собираются автоматически CD-воркфлоу при пуше тега `vX.Y.Z` — вручную собирать и прикладывать их не нужно. Для проверки изменений пакетов локально используйте `cmake --build --preset <preset> --target package`.
 - **Один PR — одна задача:** не смешивайте несвязанные правки в одном PR.
 - **Модель ветвления:** GitHub Flow — единственная постоянная ветка `main`; рабочие ветки (`feat/`, `fix/`, `build/`, `docs/`, `chore/`, `test/`) создаются от `main` и вливаются в неё через PR с squash-мержем. Релизы — теги `vX.Y.Z` от `main`.
 - **Избегайте жёстких размеров в пикселях:** в Qt-приложениях это частая причина проблем с масштабированием. Используйте layout'ы, stretch-факторы и size policies.
 - **Не отключайте тесты без объяснения:** если тест нестабилен, лучше завести отдельный Issue на его стабилизацию.
-- **Окружение:** поддерживаются Linux (Ubuntu 22.04+) и Windows (10/11), Qt 6.5+, компиляторы GCC/Clang/MSVC, сборка только через CMake (системный Qt 6).
+- **Окружение:** поддерживаются Linux (Ubuntu 22.04+) и Windows (10/11), Qt 6.7+ (CI — Qt 6.12), компиляторы GCC/Clang/MSVC, сборка только через CMake (системный Qt 6).
 
 Если у вас есть вопросы или не уверены, какой шаблон выбрать — напишите в обсуждение Issue или в чат команды. Мы поможем подобрать правильный формат.
