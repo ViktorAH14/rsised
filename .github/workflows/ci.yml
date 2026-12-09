@@ -76,10 +76,9 @@ jobs:
         with:
           fetch-depth: 0   # same reason: version from tags
 
-      # aqt downloads checksums only from trusted mirrors (download.qt.io),
-      # where Updates.xml checksums are generated dynamically and fail on
-      # runners; static mirrors ship no checksum files, so hash checking is
-      # disabled and the base URL is pointed at a static mirror
+      # aqt fetches checksums only from trusted mirrors (download.qt.io), where
+      # Updates.xml checksums are generated dynamically; static mirrors ship no
+      # checksum files, so hash checking is disabled
       - name: Write aqt settings
         run: |
           $lines = @(
@@ -90,10 +89,13 @@ jobs:
           )
           Set-Content -Path aqt-settings.ini -Value $lines
 
+      # TEMP: pinned to 6.10.3 — aqt 3.3.0 cannot install Qt 6.11+ on windows
+      # desktop (repository layout changed, see miurahr/aqtinstall#959).
+      # Revert to 6.12.0 once a fixed aqt release ships.
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.12.0'
+          version: '6.10.3'
           cache: true
         env:
           AQT_CONFIG: ${{ github.workspace }}\aqt-settings.ini
