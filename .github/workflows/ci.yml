@@ -37,7 +37,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.12.*'
+          version: '6.12.0'
           cache: true
 
       - name: Install system packages
@@ -79,9 +79,8 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.12.*'
+          version: '6.12.0'
           cache: true
-          extra: --base https://mirrors.dotsrc.org/qtproject
 
       # Configure the MSVC environment (cl, link, INCLUDE/LIB) so that Ninja
       # builds the project with the same compiler end users will run it with
@@ -113,7 +112,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.12.*'
+          version: '6.12.0'
           cache: true
 
       - name: Install lcov
