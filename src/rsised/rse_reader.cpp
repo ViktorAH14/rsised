@@ -33,7 +33,7 @@
 #include <QPen>
 #include <QFont>
 #include <QScopedPointer>
-#include <QStringRef>
+// #include <QStringRef>
 
 RseReader::RseReader(QMenu *itemMenu) : m_itemMenu{itemMenu}
 {

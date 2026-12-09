@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'doc/**'
+      - '**.md'
+      - '.gitignore'
+      - 'LICENSE'
+  pull_request:
+    paths-ignore:
+      - 'doc/**'
+      - '**.md'
+      - '.gitignore'
+      - 'LICENSE'
+  schedule:
+    - cron: '0 6 * * 1'   # coverage job: Mondays, 06:00 UTC
+
+# Parallel runs on the same branch: a new push cancels the outdated one
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    if: github.event_name != 'schedule'   # schedule triggers coverage only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # full history + tags: Version.cmake needs git describe
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.0'
+          cache: true
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y doxygen libcups2-dev libgl1-mesa-dev libxkbcommon-dev
+
+      - name: Configure
+        run: cmake --preset linux-debug
+
+      - name: Build
+        run: cmake --build --preset linux-debug
+
+      - name: Test
+        run: ctest --preset linux-debug
+        env:
+          QT_QPA_PLATFORM: offscreen
+          CTEST_OUTPUT_ON_FAILURE: 1
+
+      - name: Build docs
+        run: cmake --build --preset linux-debug --target docs
+
+      - name: Upload docs artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-html
+          path: doc/dev/dox/html
+          if-no-files-found: error
+
+  windows:
+    if: github.event_name != 'schedule'   # schedule triggers coverage only
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # same reason: version from tags
+
+      # aqt fetches checksums only from trusted mirrors (download.qt.io), where
+      # Updates.xml checksums are generated dynamically; static mirrors ship no
+      # checksum files, so hash checking is disabled
+      - name: Write aqt settings
+        run: |
+          $lines = @(
+            '[requests]',
+            'max_retries_on_checksum_error: 1',
+            'max_retries_to_retrieve_hash: 1',
+            'INSECURE_NOT_FOR_PRODUCTION_ignore_hash: True'
+          )
+          Set-Content -Path aqt-settings.ini -Value $lines
+
+      # TEMP: pinned to 6.10.3 — aqt 3.3.0 cannot install Qt 6.11+ on windows
+      # desktop (repository layout changed, see miurahr/aqtinstall#959).
+      # Revert to 6.12.0 once a fixed aqt release ships.
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.3'
+          cache: true
+        env:
+          AQT_CONFIG: ${{ github.workspace }}\aqt-settings.ini
+
+      # Configure the MSVC environment (cl, link, INCLUDE/LIB) so that Ninja
+      # builds the project with the same compiler end users will run it with
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        run: cmake --preset win-msvc-debug
+
+      - name: Build
+        run: cmake --build --preset win-msvc-debug
+
+      - name: Test
+        run: ctest --preset win-msvc-debug
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+  coverage:
+    if: github.event_name == 'schedule'   # only coverage runs on schedule
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # same reason: version from tags
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.0'
+          cache: true
+
+      - name: Install lcov
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lcov libgl1-mesa-dev libxkbcommon-dev
+
+      - name: Build and run coverage
+        run: |
+          cmake --preset linux-profile
+          cmake --build --preset linux-profile --target coverage
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-html
+          path: coverage/html/
+          if-no-files-found: error
