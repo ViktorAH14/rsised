@@ -1,4 +1,3 @@
-
 name: CD
 
 on:
@@ -93,6 +92,17 @@ jobs:
       # builds the project with the same compiler end users will run it with
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
+
+      # windows-latest does not ship NSIS; CPack needs makensis on PATH and in
+      # the registry (the installer registers both) to run the NSIS generator
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+
+      # Chocolatey updates PATH only for its own child processes, so the
+      # change is invisible to subsequent steps; GITHUB_PATH is the official
+      # way to extend PATH for the rest of the job
+      - name: Add NSIS to PATH
+        run: Add-Content $env:GITHUB_PATH "C:\Program Files (x86)\NSIS"
 
       - name: Configure
         run: cmake --preset win-msvc-release
