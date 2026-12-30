@@ -83,7 +83,7 @@ void tst_TechnicShape::constructor()
     // FirstAidShape
     TechnicsShape *p_firstAidShape = nullptr;
     p_firstAidShape = TechnicsShape::createTechnicsShape(TechnicsShape::FirstAid);
-    QVERIFY2(p_firstAidShape, "pumpHoseShape is nullptr");
+    QVERIFY2(p_firstAidShape, "firstAidShape is nullptr");
     QCOMPARE(int(p_firstAidShape->type()), int(QGraphicsItem::UserType + 204));
     QCOMPARE(p_firstAidShape->shapeType(), TechnicsShape::FirstAid);
     TechnicsShape::TechnicsShapeDeleter::cleanup(p_firstAidShape);
@@ -357,7 +357,7 @@ void tst_TechnicShape::constructor()
     p_trailerPowderShape = TechnicsShape::createTechnicsShape(TechnicsShape::TrailerPowder);
     QVERIFY2(p_trailerPowderShape, "trailerPowderShape is nullptr");
     QCOMPARE(int(p_trailerPowderShape->type()), int(QGraphicsItem::UserType + 238));
-    QCOMPARE(p_trailerShape->shapeType(), TechnicsShape::TrailerPowder);
+    QCOMPARE(p_trailerPowderShape->shapeType(), TechnicsShape::TrailerPowder);
     TechnicsShape::TechnicsShapeDeleter::cleanup(p_trailerPowderShape);
 
     // AdaptedCarShape
