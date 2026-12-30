@@ -25,6 +25,7 @@
 #include "../include/curve.h"
 #include "../include/textshape.h"
 #include "../include/pixmapshape.h"
+#include "../include/sizegripshape.h"
 
 #include <math.h>
 
@@ -66,15 +67,19 @@ void DiagramScene::setMode(SceneMode mode)
 
 void DiagramScene::setSelectableItems(bool selectable)
 {
-    QList<QGraphicsItem *> items = this->items();
-    if (selectable) {
-        for (QGraphicsItem *item : qAsConst(items)) {
-            item->setFlag(QGraphicsItem::ItemIsSelectable, true);
+    const QList<QGraphicsItem *> items = this->items();
+    for (QGraphicsItem *item : items) {
+        // Selection frame and its handles must never be selectable: setting
+        // ItemIsSelectable "arms" them for QGraphicsItem::mousePressEvent,
+        // while they are deleted when the parent shape loses selection —
+        // in the middle of its own mousePressEvent handling. This leads to
+        // use-after-free and SEGV in QGraphicsItem::setSelected (see #44).
+        if (dynamic_cast<SizeGripShape *>(item)
+            || (item->parentItem() != nullptr
+                && dynamic_cast<SizeGripShape *>(item->parentItem()))) {
+            continue;
         }
-    } else {
-        for (QGraphicsItem *item : qAsConst(items)){
-            item->setFlag(QGraphicsItem::ItemIsSelectable, false);
-        }
+        item->setFlag(QGraphicsItem::ItemIsSelectable, selectable);
     }
 }
 
