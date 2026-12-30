@@ -69,6 +69,7 @@ void TextShape::mousePressEvent(QGraphicsSceneMouseEvent *mouseEvent)
 void TextShape::focusOutEvent(QFocusEvent *focusEvent)
 {
     setTextInteractionFlags(Qt::NoTextInteraction);
+    emit lostFocus(this);
 
     QGraphicsTextItem::focusOutEvent(focusEvent);
 }

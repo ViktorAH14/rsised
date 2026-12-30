@@ -87,6 +87,9 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
+    qDeleteAll(m_copyList);
+    m_copyList.clear();
+
     delete ui;
 }
 
@@ -210,14 +213,11 @@ bool MainWindow::saveAs()
 
 void MainWindow::copy()
 {
-    if (!m_copyList.isEmpty()) {
-        QList<QGraphicsItem *> shapeList = m_scene->items();
-        for (QGraphicsItem *p_shape : qAsConst(m_copyList)) {
-            if (!shapeList.contains(p_shape))
-                delete p_shape;
-        }
-        m_copyList.clear();
-    }
+    // Previous staging copies were never added to the scene: paste() hands
+    // them over to the scene and clears the list in one step, so any copy
+    // still sitting in m_copyList here is guaranteed to be unowned.
+    qDeleteAll(m_copyList);
+    m_copyList.clear();
 
     QList<QGraphicsItem *> selectedList = m_scene->selectedItems();
     for (QGraphicsItem *p_shape : qAsConst(selectedList)) {
@@ -278,6 +278,7 @@ void MainWindow::copy()
             p_newText->setFont(p_oldText->font());
             p_newText->setDefaultTextColor(p_oldText->defaultTextColor());
             p_newText->setZValue(p_oldText->zValue());
+            connect(p_newText, &TextShape::lostFocus, m_scene, &DiagramScene::editorLostFocus);
             m_copyList.append(p_newText);
         }
         if (TechnicsShape *p_oldTechnicsShape = dynamic_cast<TechnicsShape *>(p_shape)) {
@@ -688,21 +689,21 @@ void MainWindow::changedFont()
 
 bool MainWindow::showWallSettingDialog()
 {
-    WallSetting *p_wallSettingDialog = new WallSetting(m_wallPen, m_wallBrush, m_wallHeight, this);
+    WallSetting wallSettingDialog(m_wallPen, m_wallBrush, m_wallHeight, this);
 
-    if (p_wallSettingDialog->exec() != QDialog::Accepted)
+    if (wallSettingDialog.exec() != QDialog::Accepted)
         return false;
 
-    int currentPenWidth{p_wallSettingDialog->penWidth()};
-    QColor currentPenColor{p_wallSettingDialog->penColor()};
+    int currentPenWidth{wallSettingDialog.penWidth()};
+    QColor currentPenColor{wallSettingDialog.penColor()};
     m_wallPen = QPen(currentPenColor, currentPenWidth);
     m_scene->setWallPen(currentPenColor, currentPenWidth);
-    QColor currentHtchingColor{p_wallSettingDialog->hatchingColor()};
-    Qt::BrushStyle currentHatchingStyle{p_wallSettingDialog->hatchingStyle()};
+    QColor currentHtchingColor{wallSettingDialog.hatchingColor()};
+    Qt::BrushStyle currentHatchingStyle{wallSettingDialog.hatchingStyle()};
     m_wallBrush = QBrush(currentHtchingColor, currentHatchingStyle);
     m_scene->setWallHatching(currentHtchingColor, currentHatchingStyle);
-    qreal currentWallHeight{p_wallSettingDialog->wallHeight()};
-    m_wallHeight = p_wallSettingDialog->wallHeight();
+    qreal currentWallHeight{wallSettingDialog.wallHeight()};
+    m_wallHeight = wallSettingDialog.wallHeight();
     m_scene->setWallHeight(currentWallHeight);
 
     QScopedPointer<BuildingShape, BuildingShape::BuildingShapeDeleter>

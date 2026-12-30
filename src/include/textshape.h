@@ -25,12 +25,17 @@
 
 class TextShape : public QGraphicsTextItem
 {
+    Q_OBJECT
+
 public:
     enum { Type = UserType + 5};
 
     explicit TextShape(QMenu *contextMenu, QGraphicsItem *parent = nullptr);
 
     int type() const override { return Type; }
+
+signals:
+    void lostFocus(TextShape *item);
 
 protected:
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *mouseEvent) override;
