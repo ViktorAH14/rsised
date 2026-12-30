@@ -52,3 +52,7 @@ coverage-filtered.info
 
 # Application file format
 *.rse
+
+# Asan output
+build-asan/
+asan*.log
