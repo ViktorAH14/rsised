@@ -309,9 +309,9 @@ void MainWindow::copy()
 
             if (NosepieceShape *p_oldNosepieceShape = dynamic_cast<NosepieceShape *>(p_shape)) {
                 NosepieceShape *p_newNosepieceShape = dynamic_cast<NosepieceShape *>(p_newEquipmentShape);
-                QString nosepieceConsamption{p_oldNosepieceShape->consumption()};
-                if (!nosepieceConsamption.isEmpty()) {
-                    p_newNosepieceShape->setTextItem(NosepieceShape::Consumption, nosepieceConsamption);
+                QString nosepieceConsumption{p_oldNosepieceShape->consumption()};
+                if (!nosepieceConsumption.isEmpty()) {
+                    p_newNosepieceShape->setTextItem(NosepieceShape::Consumption, nosepieceConsumption);
                 }
                 p_newNosepieceShape->setSubstanceType(p_oldNosepieceShape->substanceType());
             }
