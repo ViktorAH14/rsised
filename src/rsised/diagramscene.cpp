@@ -218,7 +218,7 @@ void DiagramScene::setBuildingShapeType(BuildingShape::ShapeType type)
 
 void DiagramScene::clearPie()
 {
-    removeItem(m_tempPath);
+    delete m_tempPath;
     m_tempPath = nullptr;
     m_pathPointList.clear();
     m_ellipseShape = nullptr;
@@ -231,6 +231,20 @@ void DiagramScene::insertPixmap(const QString &imageFile)
     m_pixmapItem->setPixmap(image);
     m_pixmapItem->setZValue(-1000.0);
     addItem(m_pixmapItem);
+}
+
+void DiagramScene::editorLostFocus(TextShape *item)
+{
+    if (item == nullptr)
+        return;
+
+    if (m_textItem == item)
+        m_textItem = nullptr;
+
+    if (item->toPlainText().isEmpty()) {
+        removeItem(item);
+        item->deleteLater();
+    }
 }
 
 void DiagramScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *mouseEvent)
@@ -277,7 +291,7 @@ void DiagramScene::mousePressEvent(QGraphicsSceneMouseEvent *mouseEvent)
                 m_ellipseShape->setMenu(m_contextShapeMenu);
                 m_ellipseShape->setPen(QPen(Qt::black, 0, Qt::DashLine));
                 addItem(m_ellipseShape);
-                m_tempPath = new QGraphicsPathItem(); //FIXME 4,616 (16 direct, 4,600 indirect) bytes in 1 blocks are definitely lost in loss record 1,627 of 1,645
+                m_tempPath = new QGraphicsPathItem();
                 addItem(m_tempPath);
             }
             break;
@@ -288,9 +302,10 @@ void DiagramScene::mousePressEvent(QGraphicsSceneMouseEvent *mouseEvent)
                 addItem(m_curve);
             }
             break;
-        case InserText: // TODO добавить editorLostFocus(TextItem *textItem); утечка памяти???
+        case InserText:
             m_textItem = new TextShape(m_contextShapeMenu);
             m_textItem->setTextInteractionFlags(Qt::TextEditorInteraction);
+            connect(m_textItem, &TextShape::lostFocus, this, &DiagramScene::editorLostFocus);
             m_textItem->setPos(mouseEvent->scenePos());
             m_textItem->setFont(m_shapeFont);
             m_textItem->setDefaultTextColor(m_fontColor);

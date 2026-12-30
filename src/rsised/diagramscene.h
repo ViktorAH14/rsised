@@ -75,6 +75,7 @@ public slots:
     void setMode(DiagramScene::SceneMode mode);
     void setSceneChanged(bool changed);
     void insertPixmap(const QString &imageFile);
+    void editorLostFocus(TextShape *item);
 
 protected:
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *mouseEvent) override;
