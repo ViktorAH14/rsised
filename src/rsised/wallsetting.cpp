@@ -133,7 +133,7 @@ void WallSetting::createColorHatchingCombo()
                                   , "#800080");
     m_colorHatchingCombo->addItem(QIcon(":images/icons/yellow_48.png"), tr("Yellow"), "#ffff00");
     m_colorHatchingCombo->addItem(QIcon(":images/icons/darkyellow_48.png"), tr("Dark yellow")
-                                  , "#8080000");
+                                  , "#808000");
     m_colorHatchingCombo->setCurrentIndex(m_colorHatchingCombo->findData(m_hatchingColor.name()));
     m_colorHatchingCombo->setToolTip(tr("Change the wall fill color"));
 
