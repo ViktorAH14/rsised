@@ -133,7 +133,7 @@ void WallSetting::createColorHatchingCombo()
                                   , "#800080");
     m_colorHatchingCombo->addItem(QIcon(":images/icons/yellow_48.png"), tr("Yellow"), "#ffff00");
     m_colorHatchingCombo->addItem(QIcon(":images/icons/darkyellow_48.png"), tr("Dark yellow")
-                                  , "#8080000");
+                                  , "#808000");
     m_colorHatchingCombo->setCurrentIndex(m_colorHatchingCombo->findData(m_hatchingColor.name()));
     m_colorHatchingCombo->setToolTip(tr("Change the wall fill color"));
 
@@ -180,31 +180,31 @@ void WallSetting::createUi()
     QVBoxLayout *vBoxLayout = new QVBoxLayout(this);
 
     createPenWidthCombo();
-    QHBoxLayout *penWidthLayout = new QHBoxLayout(this);
+    QHBoxLayout *penWidthLayout = new QHBoxLayout();
     penWidthLayout->addWidget(ui->lbPenWidth);
     penWidthLayout->addWidget(m_penWidthCombo);
     vBoxLayout->addLayout(penWidthLayout);
 
     createPenColorCombo();
-    QHBoxLayout *penColorLayout = new QHBoxLayout(this);
+    QHBoxLayout *penColorLayout = new QHBoxLayout();
     penColorLayout->addWidget(ui->lbPenColor);
     penColorLayout->addWidget(m_penColorCombo);
     vBoxLayout->addLayout(penColorLayout);
 
     createColorHatchingCombo();
-    QHBoxLayout *colorHatchingLayout = new QHBoxLayout(this);
+    QHBoxLayout *colorHatchingLayout = new QHBoxLayout();
     colorHatchingLayout->addWidget(ui->lbColorHatching);
     colorHatchingLayout->addWidget(m_colorHatchingCombo);
     vBoxLayout->addLayout(colorHatchingLayout);
 
     createHatchigStyleCombo();
-    QHBoxLayout *hatchingStyleLayout = new QHBoxLayout(this);
+    QHBoxLayout *hatchingStyleLayout = new QHBoxLayout();
     hatchingStyleLayout->addWidget(ui->lbHatching);
     hatchingStyleLayout->addWidget(m_hatchingStyleCombo);
     vBoxLayout->addLayout(hatchingStyleLayout);
 
     createWallHeightCombo();
-    QHBoxLayout *wallWidthLayout = new QHBoxLayout(this);
+    QHBoxLayout *wallWidthLayout = new QHBoxLayout();
     wallWidthLayout->addWidget(ui->lbWallWidth);
     wallWidthLayout->addWidget(m_wallHeightCombo);
     vBoxLayout->addLayout(wallWidthLayout);
