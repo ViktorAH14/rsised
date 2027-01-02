@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- Eliminate duplicate QLayout assignments and correct dark yellow color
+  in WallSetting dialog (#43)
+- Close leaks in clearPie, editorLostFocus, copy staging and WallSetting (#37)
+- Use p_trailerPowderShape in constructor test instead of freed p_trailerShape (#46)
+- Exclude SizeGripShape and its handles from setSelectableItems (#45)
+
+### Build System
+
+- Add release workflow and Arch PKGBUILD template
+- Register the .rse MIME type for file managers
+- Install NSIS in the release workflow
+- Drop unused Core5Compat dependency
+- Bump Qt to 6.12, drop qt5compat module
 
 ## [0.2.0] - 2026-12-07
 
