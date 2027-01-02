@@ -48,4 +48,5 @@ commit_parsers = [
     { message = "^refactor", group = "Changed" },
     { message = "^test",     group = "Tests" },
     { message = "^chore",    group = "Maintenance" },
+    { message = "^cmake",    group = "Build System" },
 ]
